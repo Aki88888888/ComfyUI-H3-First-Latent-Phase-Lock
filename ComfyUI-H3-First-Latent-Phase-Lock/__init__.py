@@ -12,6 +12,8 @@ from .audio_context import AUDIO_CONTEXT_OPTIONS, apply_audio_context
 from .references import build_reference_conditioning
 from .trim_av_context import H3TrimAVContext
 
+WEB_DIRECTORY = "./web"
+
 
 def _source_video(first_latent, index):
     video = first_latent["samples"]
@@ -77,13 +79,15 @@ class MiniMaxH3FirstLatentPhaseLock(io.ComfyNode):
                 io.Int.Input("length", default=124, min=5, max=3600, step=17),
                 io.Int.Input("source_index", default=-1, min=-3600, max=3600,
                              tooltip="Last source token in the overlap. -1 includes the true clip tail."),
-                io.Combo.Input("ref_image_size", options=["match", "max"]),
-                io.Combo.Input("audio_context_frames", options=list(AUDIO_CONTEXT_OPTIONS), default="0"),
-                io.Combo.Input("audio_mode", options=["past_context", "locked_overlap"], default="past_context"),
                 io.Combo.Input("lock_window", options=["through_selected", "opening_only"],
+                               default="through_selected",
                                tooltip="Both start at phase zero. through_selected also locks the original motion up to source_index."),
                 io.Combo.Input("qwen_image", options=["source_token", "source_frame"],
+                               default="source_frame",
                                tooltip="source_token uses the old node's decode of the phase-zero token. source_frame uses its frame in the source video."),
+                io.Combo.Input("ref_image_size", options=["match", "max"], default="match"),
+                io.Combo.Input("audio_mode", options=["past_context", "locked_overlap"], default="past_context"),
+                io.Combo.Input("audio_context_frames", options=list(AUDIO_CONTEXT_OPTIONS), default="24"),
                 io.Image.Input("last_frame", optional=True),
                 io.Autogrow.Input("ref_images", optional=True, template=io.Autogrow.TemplatePrefix(
                     input=io.Image.Input("ref_image"), prefix="ref_image_", min=0, max=9)),
@@ -98,8 +102,8 @@ class MiniMaxH3FirstLatentPhaseLock(io.ComfyNode):
 
     @classmethod
     def execute(cls, clip, vae, first_latent, prompt, length, source_index=-1, ref_image_size="match",
-                audio_context_frames="0", audio_mode="past_context", lock_window="through_selected",
-                qwen_image="source_token", last_frame=None, ref_images=None, source_frames=None,
+                audio_context_frames="24", audio_mode="past_context", lock_window="through_selected",
+                qwen_image="source_frame", last_frame=None, ref_images=None, source_frames=None,
                 audio_context_offset_frames=-1):
         source, end = _source_video(first_latent, source_index)
         if getattr(vae, "latent_channels", 24) != 24:
