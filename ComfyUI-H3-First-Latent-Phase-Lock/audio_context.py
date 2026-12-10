@@ -5,6 +5,9 @@ import torch
 from comfy.nested_tensor import NestedTensor
 from comfy_extras.nodes_minimax_h3 import AUDIO_LATENT_FPS, FPS
 
+AUDIO_CONTEXT_FRAMES = (0, 12, 18, 24, 36, 48, 72)
+AUDIO_CONTEXT_OPTIONS = tuple(map(str, AUDIO_CONTEXT_FRAMES))
+
 
 def _past_context_end(total_tokens, source_frames, offset_frames):
     if offset_frames == 0:
@@ -24,8 +27,8 @@ def _past_context_end(total_tokens, source_frames, offset_frames):
 
 def apply_audio_context(first_latent, target_audio, audio_context_frames, audio_mode, *, source_frames, offset_frames):
     """Return the audio noise mask, optional historical keyframe and shared trim count."""
-    if str(audio_context_frames) not in ("0", "12", "18", "24"):
-        raise ValueError("audio_context_frames must be 0, 12, 18 or 24 at 24 fps.")
+    if str(audio_context_frames) not in AUDIO_CONTEXT_OPTIONS:
+        raise ValueError(f"audio_context_frames must be one of {', '.join(AUDIO_CONTEXT_OPTIONS)} at 24 fps.")
     if audio_mode not in ("past_context", "locked_overlap"):
         raise ValueError("audio_mode must be past_context or locked_overlap.")
     frames = int(audio_context_frames)
@@ -41,7 +44,7 @@ def apply_audio_context(first_latent, target_audio, audio_context_frames, audio_
     if source_audio.dtype not in (torch.float16, torch.bfloat16, torch.float32):
         raise ValueError("Expected an FP16, BF16 or FP32 H3 audio latent.")
 
-    # At 24 fps these three windows land exactly on ticks 20, 30 and 40.
+    # The supported durations are multiples of 3 frames and map to whole audio tokens.
     count = frames * AUDIO_LATENT_FPS // FPS
     if audio_mode == "past_context":
         if offset_frames < 0:

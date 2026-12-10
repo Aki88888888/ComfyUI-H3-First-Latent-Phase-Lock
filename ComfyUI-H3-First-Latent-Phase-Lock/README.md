@@ -17,13 +17,15 @@ ComfyUIのMiniMax H3で、前段末尾の動きを次段の冒頭に引き継ぐ
 
 | 入力 | 内容 |
 | --- | --- |
-| `trim_frames` | 冒頭の削除量（0 / 12 / 18 / 24、外部入力） |
+| `trim_frames` | 冒頭の削除量（0 / 12 / 18 / 24 / 36 / 48 / 72、外部入力） |
 | `tail_trim_frames` | 末尾の削除量（0以上、既定0） |
 | `align_audio_to_video` | 映像の尺に音声を合わせる（既定true） |
 
 ## 音声履歴の位置
 
 `audio_mode=past_context` では、まず `audio_context_frames=24`、`audio_context_offset_frames=-1`、前段Trimの `align_audio_to_video=true` を使用してください。18Fなら30トークン、24Fなら40トークンを取得します。
+
+`audio_context_frames` は 0 / 12 / 18 / 24 / 36 / 48 / 72F から選べます。36 / 48 / 72F はそれぞれ1.5 / 2 / 3秒（60 / 80 / 120トークン）です。`locked_overlap` では、前段に指定量の音声が必要で、次段は指定した重複区間より長く生成してください。
 
 | `audio_context_offset_frames` | 音声履歴の取得位置 |
 | --- | --- |

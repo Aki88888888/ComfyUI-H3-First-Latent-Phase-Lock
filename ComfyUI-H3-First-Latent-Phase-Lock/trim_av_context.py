@@ -4,6 +4,8 @@ import torch
 from comfy_api.latest import io
 from comfy_extras.nodes_minimax_h3 import AUDIO_LATENT_FPS, FPS
 
+from .audio_context import AUDIO_CONTEXT_FRAMES, AUDIO_CONTEXT_OPTIONS
+
 
 class H3TrimAVContext(io.ComfyNode):
     @classmethod
@@ -16,7 +18,7 @@ class H3TrimAVContext(io.ComfyNode):
             inputs=[
                 io.Image.Input("images", tooltip="Decoded frames of the new clip at native 24 fps."),
                 io.Audio.Input("audio", tooltip="Decoded audio of the same new clip."),
-                io.Int.Input("trim_frames", default=0, min=0, max=24, force_input=True,
+                io.Int.Input("trim_frames", default=0, min=0, max=max(AUDIO_CONTEXT_FRAMES), force_input=True,
                              tooltip="Connect trim_frames from the first-latent conditioning node."),
                 io.Boolean.Input("align_audio_to_video", default=True,
                                  tooltip="Fit the audio end to the retained frame duration. Crop surplus samples or pad missing samples with silence from native 40 Hz rounding."),
@@ -28,8 +30,8 @@ class H3TrimAVContext(io.ComfyNode):
 
     @classmethod
     def execute(cls, images, audio, trim_frames, align_audio_to_video=True, tail_trim_frames=0):
-        if trim_frames not in (0, 12, 18, 24):
-            raise ValueError("trim_frames must be the 0, 12, 18 or 24 output from the conditioning node.")
+        if trim_frames not in AUDIO_CONTEXT_FRAMES:
+            raise ValueError(f"trim_frames must be one of {', '.join(AUDIO_CONTEXT_OPTIONS)} from the conditioning node.")
         if tail_trim_frames < 0:
             raise ValueError("tail_trim_frames must be 0 or greater.")
         if trim_frames == 0 and tail_trim_frames == 0 and not align_audio_to_video:

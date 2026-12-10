@@ -8,7 +8,7 @@ from comfy.ldm.minimax.model import FRAME_PER_TOKEN
 from comfy_api.latest import ComfyExtension, io
 from comfy_extras.nodes_minimax_h3 import _empty_av_latent, _resize
 
-from .audio_context import apply_audio_context
+from .audio_context import AUDIO_CONTEXT_OPTIONS, apply_audio_context
 from .references import build_reference_conditioning
 from .trim_av_context import H3TrimAVContext
 
@@ -78,7 +78,7 @@ class MiniMaxH3FirstLatentPhaseLock(io.ComfyNode):
                 io.Int.Input("source_index", default=-1, min=-3600, max=3600,
                              tooltip="Last source token in the overlap. -1 includes the true clip tail."),
                 io.Combo.Input("ref_image_size", options=["match", "max"]),
-                io.Combo.Input("audio_context_frames", options=["0", "12", "18", "24"], default="0"),
+                io.Combo.Input("audio_context_frames", options=list(AUDIO_CONTEXT_OPTIONS), default="0"),
                 io.Combo.Input("audio_mode", options=["past_context", "locked_overlap"], default="past_context"),
                 io.Combo.Input("lock_window", options=["through_selected", "opening_only"],
                                tooltip="Both start at phase zero. through_selected also locks the original motion up to source_index."),
