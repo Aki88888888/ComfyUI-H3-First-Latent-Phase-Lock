@@ -87,7 +87,7 @@ class MiniMaxH3FirstLatentPhaseLock(io.ComfyNode):
                                tooltip="source_token uses the old node's decode of the phase-zero token. source_frame uses its frame in the source video."),
                 io.Combo.Input("ref_image_size", options=["match", "max"], default="match"),
                 io.Combo.Input("audio_mode", options=["past_context", "locked_overlap"], default="past_context"),
-                io.Combo.Input("audio_context_frames", options=list(AUDIO_CONTEXT_OPTIONS), default="24"),
+                io.Combo.Input("audio_context_frames", options=list(AUDIO_CONTEXT_OPTIONS), default="36"),
                 io.Image.Input("last_frame", optional=True),
                 io.Autogrow.Input("ref_images", optional=True, template=io.Autogrow.TemplatePrefix(
                     input=io.Image.Input("ref_image"), prefix="ref_image_", min=0, max=9)),
@@ -102,7 +102,7 @@ class MiniMaxH3FirstLatentPhaseLock(io.ComfyNode):
 
     @classmethod
     def execute(cls, clip, vae, first_latent, prompt, length, source_index=-1, ref_image_size="match",
-                audio_context_frames="24", audio_mode="past_context", lock_window="through_selected",
+                audio_context_frames="36", audio_mode="past_context", lock_window="through_selected",
                 qwen_image="source_frame", last_frame=None, ref_images=None, source_frames=None,
                 audio_context_offset_frames=-1):
         source, end = _source_video(first_latent, source_index)
