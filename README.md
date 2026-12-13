@@ -3,6 +3,7 @@
 ComfyUIのMiniMax H3で、前段末尾の動きを次段の冒頭に引き継ぐ生成ノードです。登録名は `MiniMaxH3FirstLatentPhaseLock` です。サンプラーの `denoised_output` を次段の `first_latent` につなぎます。参照画像、終了画像、音声履歴と既存の `MiniMax H3 Trim AV Context` を利用できます。
 
 <img width="275" height="280" alt="image" src="https://github.com/user-attachments/assets/a6f5c486-45d2-4169-b24e-6b783df13a6c" />
+<img width="329" height="194" alt="image" src="https://github.com/user-attachments/assets/3dca4c79-57d0-4906-aba8-0c5e5557ff6f" />
 
 ## 統合版のインストール
 
